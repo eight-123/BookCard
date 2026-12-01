@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#211d1a">
+<title>MY BOOKS — Personal Library</title>
+<style>
+:root{
+  --ink:#29231f;--muted:#82766a;--paper:#f4f0e9;--card:#fffdf9;
+  --line:#e4ddd2;--accent:#9a7548;--accent-dark:#765532;
+  --dark:#211d1a;--dark-soft:#302923;--danger:#a34d43;--shadow:0 10px 30px rgba(45,34,24,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.top{background:var(--dark);color:#f2e9df;padding:30px max(20px,calc((100% - 1120px)/2)) 24px}
+.top-inner{max-width:1120px;margin:auto}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:#c8b69f;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(32px,7vw,48px);letter-spacing:.04em;margin:8px 0 3px}
+.subtitle{color:#b9aa9a;font-size:13px}
+.stats{display:flex;gap:34px;margin-top:25px;flex-wrap:wrap}
+.stat strong{display:block;font-family:Georgia,serif;font-size:27px;font-weight:500}
+.stat span{font-size:11px;color:#b9aa9a}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.searchbox{flex:1;min-width:180px;position:relative}
+.searchbox input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:12px;background:var(--card);outline:none}
+.searchbox:before{content:"⌕";position:absolute;left:14px;top:6px;font-size:24px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 15px;border-radius:11px;font-weight:650;font-size:13px}
+.btn.primary{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:white}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:30px;padding:8px 13px;font-size:12px;color:var(--muted)}
+.chip.active{background:#e6ddd0;border-color:#d5c6b4;color:#493a2d;font-weight:700}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 14px}
+.section-head h2{font-size:16px;margin:0;letter-spacing:.08em}
+.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.book-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 3px 12px rgba(45,34,24,.035);cursor:pointer;transition:transform .16s,box-shadow .16s;min-width:0}
+.book-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.cover-wrap{position:relative;background:#e8e0d5;border-radius:8px;overflow:hidden;aspect-ratio:2/3}
+.cover{width:100%;height:100%;object-fit:cover;display:block}
+.cover-placeholder{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#8b7b68;font-family:Georgia,serif;font-size:17px;line-height:1.35}
+.favorite{position:absolute;right:7px;top:7px;background:#fffdf0dd;border:0;border-radius:50%;width:30px;height:30px;font-size:17px;color:#9c7142}
+.book-title{font-weight:700;font-size:13px;line-height:1.55;margin:10px 1px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book-author{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px}
+.stars{color:#a47b43;letter-spacing:1px}
+.status{color:#766657;background:#eee8df;padding:4px 7px;border-radius:20px;font-size:10px}
+.empty{border:1px dashed #d3c8ba;border-radius:16px;text-align:center;padding:45px 20px;color:var(--muted);grid-column:1/-1}
+.empty strong{display:block;color:var(--ink);margin-bottom:7px}
+.footer-tools{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:35px 0 0}
+.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:18px}
+.modal-backdrop{position:fixed;inset:0;background:#17120ed9;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:var(--paper);width:min(680px,100%);max-height:92dvh;overflow:auto;border-radius:18px;box-shadow:0 20px 80px #0006}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:transparent;font-size:25px;color:var(--muted);padding:0 5px}
+.modal-body{padding:20px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:11px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:13px;font-weight:650}
+.tab.active{background:var(--dark);color:white;border-color:var(--dark)}
+.field{margin:0 0 14px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#62564b}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--card);color:var(--ink);outline:none}
+.field textarea{min-height:100px;resize:vertical;line-height:1.65}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.results{display:grid;gap:9px;margin-top:14px}
+.result{display:flex;gap:12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left;width:100%;color:inherit}
+.result img{width:54px;height:78px;object-fit:cover;border-radius:4px;background:#e8e0d5}
+.result-info{min-width:0}
+.result-info strong{display:block;font-size:13px;margin:3px 0 5px}
+.result-info span{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.hint{font-size:11px;color:var(--muted);line-height:1.65}
+.camera-box{background:#1e1b18;border-radius:12px;overflow:hidden;min-height:170px;display:flex;align-items:center;justify-content:center;color:#d5c9bb;margin-bottom:10px}
+.camera-box video,.camera-box canvas{width:100%;max-height:380px;object-fit:contain;display:block}
+.camera-box{position:relative}
+.camera-box video{width:100%;max-height:420px;object-fit:contain}
+.camera-guide{position:absolute;inset:10% 12%;border:2px dashed rgba(255,255,255,.72);border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.10)}
+.camera-guide.detected{border:3px solid #d6b879;box-shadow:0 0 0 999px rgba(0,0,0,.08),0 0 18px rgba(214,184,121,.65)}
+.camera-status{font-size:13px;color:#8c7659;margin:8px 0;min-height:1.4em}
+
+.cover-preview{display:flex;gap:14px;align-items:flex-start;margin:12px 0}
+.cover-preview img{width:90px;aspect-ratio:2/3;object-fit:cover;background:#e8e0d5;border-radius:7px}
+.cover-preview .hint{flex:1}
+.form-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.detail-top{display:flex;gap:18px}
+.detail-top img{width:118px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#e8e0d5}
+.detail-copy{min-width:0}
+.detail-copy h3{margin:0 0 7px;font-size:19px;line-height:1.45}
+.detail-copy p{margin:4px 0;color:var(--muted);font-size:12px}
+.detail-section{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+.detail-section h4{font-size:12px;color:var(--muted);margin:0 0 8px}
+.detail-section p{white-space:pre-wrap;line-height:1.8;margin:0;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:11px 17px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+@media(max-width:480px){main{padding:18px 13px 45px}.top{padding:25px 18px 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.book-card{padding:8px}.row{grid-template-columns:1fr}.stats{gap:24px}.detail-top img{width:100px}}
+</style>
+
+<style>
+:root{--shelf-wood:#b79a75}
+body.theme-dark{--paper:#211d1a;--card:#302923;--ink:#f0e7dc;--muted:#b7a898;--line:#51463b;--accent:#c09a67;--accent-dark:#987448;--shadow:0 10px 30px rgba(0,0,0,.25)}
+body.theme-dark .chip.active{background:#514438;border-color:#74604b;color:#fff0dc}
+body.theme-dark .status{background:#514438;color:#ead8c2}
+body.theme-dark .cover-wrap{background:#453a30}
+body.theme-dark .empty{border-color:#665747}
+.view-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.view-nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 15px;border-radius:999px;font-size:12px;font-weight:700}
+.view-nav button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+body.theme-dark .view-nav button.active{background:#c09a67;color:#211d1a;border-color:#c09a67}
+.extra-panel{display:none}.extra-panel.active{display:block}
+.panel-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 18px}
+.panel-tools select,.panel-tools input{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;border-radius:10px;max-width:100%}
+.shelf-board{background:linear-gradient(145deg,#e8dfd2,#d8c9b5);border:1px solid #c6b49d;border-radius:16px;padding:18px 14px 22px;overflow:hidden}
+body.theme-dark .shelf-board{background:linear-gradient(145deg,#3b3129,#29231e);border-color:#665343}
+.shelf-row{min-height:190px;display:flex;align-items:flex-end;gap:12px;padding:12px 10px 13px;border-bottom:12px solid #aa8c68;border-radius:0 0 5px 5px;margin-bottom:18px;position:relative;overflow-x:auto}
+body.theme-dark .shelf-row{border-bottom-color:#876b4d}
+.shelf-row:last-child{margin-bottom:0}
+.shelf-book{width:104px;flex:0 0 104px;cursor:pointer;position:relative;transition:transform .15s}
+.shelf-book:hover{transform:translateY(-5px)}
+.shelf-book img{width:100%;height:145px;object-fit:cover;border-radius:5px 5px 2px 2px;box-shadow:2px 4px 8px #34271944;display:block}
+.shelf-book .shelf-title{font-size:10px;line-height:1.35;margin-top:5px;color:#493b2d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.theme-dark .shelf-book .shelf-title{color:#f0e3d3}
+.shelf-book[draggable="true"]{cursor:grab}
+.shelf-book.dragging{opacity:.4}
+.shelf-row.drop-target{outline:2px dashed var(--accent);outline-offset:-5px}
+.shelf-empty{font-size:12px;color:#695a49;padding:28px 8px}
+body.theme-dark .shelf-empty{color:#d6c3ad}
+.shelf-heading{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;gap:10px}
+.shelf-heading h3{margin:0;font-size:14px}
+.shelf-heading small{color:var(--muted)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat-card strong{font:26px Georgia,serif;display:block}
+.stat-card span{font-size:11px;color:var(--muted)}
+.bar-list{display:grid;gap:10px;margin:18px 0}
+.bar-row{display:grid;grid-template-columns:100px 1fr 35px;gap:8px;align-items:center;font-size:12px}
+.bar-track{height:9px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:10px}
+.shelf-badge{font-size:10px;color:var(--muted);margin-top:5px}
+.theme-toggle{white-space:nowrap}
+@media(max-width:520px){.shelf-board{padding:10px 7px}.shelf-row{min-height:160px;gap:9px;padding:8px 5px 10px}.shelf-book{width:83px;flex-basis:83px}.shelf-book img{height:119px}.bar-row{grid-template-columns:78px 1fr 28px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="eyebrow">PERSONAL LIBRARY</div>
+    <h1>MY BOOKS.</h1>
+    <div class="subtitle">物語の記憶を、一冊ずつ。</div>
+    <div class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>登録した本</span></div>
+      <div class="stat"><strong id="favoriteCount">0</strong><span>お気に入り</span></div>
+      <div class="stat"><strong id="averageRating">—</strong><span>平均評価</span></div>
+    </div>
+  </div>
+</header>
+<main>
+
+  <nav class="view-nav" aria-label="メインメニュー">
+    <button class="active" data-view="libraryPanel">LIBRARY</button>
+    <button data-view="shelfPanel">BOOKSHELF</button>
+    <button data-view="collectionPanel">COLLECTION</button>
+    <button data-view="statsPanel">STATISTICS</button>
+    <button class="theme-toggle" id="themeToggle">☾ / ☀ テーマ</button>
+  </nav>
+  <div id="libraryPanel" class="extra-panel active">
+  <div class="toolbar">
+    <div class="searchbox"><input id="filterSearch" placeholder="タイトル・著者・感想を検索"></div>
+    <button class="btn primary" id="addBtn">＋ 本を追加</button>
+  </div>
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="all">すべて</button>
+    <button class="chip" data-filter="read">読了</button>
+    <button class="chip" data-filter="reading">読書中</button>
+    <button class="chip" data-filter="want">読みたい</button>
+    <button class="chip" data-filter="favorite">お気に入り</button>
+  </div>
+  <div class="section-head"><h2>COLLECTION</h2><span class="count" id="visibleCount">0冊</span></div>
+  <section class="grid" id="bookGrid"></section>
+  </div>
+
+  <section class="extra-panel" id="shelfPanel">
+    <div class="section-head"><h2>MY BOOKSHELF</h2><span class="count" id="shelfBookCount">0冊</span></div>
+    <div class="panel-tools">
+      <select id="shelfSelect" aria-label="本棚を選択"></select>
+      <button class="btn" id="addShelfBtn">＋ 本棚を作る</button>
+      <button class="btn" id="renameShelfBtn">名前変更</button>
+      <button class="btn danger" id="deleteShelfBtn">本棚を削除</button>
+    </div>
+    <div class="panel-tools">
+      <button class="chip active" id="autoArrangeBtn">自動配置</button>
+      <button class="chip" id="manualArrangeBtn">自由配置</button>
+      <select id="shelfSort">
+        <option value="added">追加した順</option><option value="title">タイトル順</option>
+        <option value="author">著者順</option><option value="rating">評価順</option>
+      </select>
+      <span class="hint" id="arrangeHint">自動配置：選んだ本棚の本を自動で並べます。</span>
+    </div>
+    <div class="shelf-board" id="shelfBoard"></div>
+    <p class="note">自由配置では本を長押し／ドラッグして棚の段を移動できます。自動配置に戻すと選択中の並び順で整列します。</p>
+  </section>
+  <section class="extra-panel" id="collectionPanel">
+    <div class="section-head"><h2>COLLECTIONS</h2><span class="count">本の分類</span></div>
+    <div class="grid" id="collectionGrid"></div>
+  </section>
+  <section class="extra-panel" id="statsPanel">
+    <div class="section-head"><h2>READING STATISTICS</h2><span class="count">あなたの読書データ</span></div>
+    <div class="stat-grid" id="statDashboard"></div>
+    <div class="detail-section"><h4>ジャンル別の冊数</h4><div class="bar-list" id="genreBars"></div></div>
+    <div class="detail-section"><h4>評価の分布</h4><div class="bar-list" id="ratingBars"></div></div>
+  </section>
+
+  <div class="footer-tools">
+    <button class="btn" id="exportBtn">バックアップを書き出す</button>
+    <button class="btn" id="importBtn">バックアップを復元</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+  <p class="note">本の表紙はカメラで輪郭を検出して撮影できます。撮影画像は外部APIに送信せず、このブラウザの端末内に保存します。書籍情報の検索を使う場合のみインターネット接続が必要です。データはこのブラウザの端末内に保存されます。書籍検索にはインターネット接続が必要です。ブラウザのデータ消去・端末変更に備えて、定期的にバックアップを書き出してください。国立国会図書館サーチのAPIを利用しています。</p>
+</main>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="editHeading">新しい本を登録</h2><button class="close" data-close="editModal">×</button></div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button class="tab active" data-tab="searchPane">タイトル・ISBN検索</button>
+        <button class="tab" data-tab="cameraPane">カメラで表紙を撮影</button>
+      </div>
+      <section id="searchPane">
+        <div class="field"><label for="bookQuery">タイトル・著者・ISBN</label><input id="bookQuery" placeholder="例：誰が勇者を殺したか"></div>
+        <button class="btn primary" id="searchBooksBtn">本を検索</button>
+        <div class="hint" style="margin-top:8px">ISBNでは openBD、タイトルでは国立国会図書館サーチを検索し、Google Books・Open Libraryでも並行して補完します。</div>
+        <div class="results" id="searchResults"></div>
+      </section>
+      <section id="cameraPane" hidden>
+        <div class="camera-box" id="cameraBox"><span>カメラを起動すると、本の表紙を探します。</span></div>
+        <div class="camera-status" id="cameraStatus" role="status">本を画面に入れると、輪郭を検出して自動撮影します。</div>
+        <div class="form-actions" style="justify-content:flex-start;margin-top:8px">
+          <button class="btn primary" id="startCameraBtn">カメラを起動</button>
+          <button class="btn" id="captureBtn" disabled>今すぐ撮影</button>
+          <button class="btn" id="stopCameraBtn" disabled>停止</button>
+        </div>
+        <canvas id="captureCanvas" hidden></canvas>
+        <p class="hint">本を平らな場所に置き、表紙全体が画面に入るようにしてください。輪郭が安定すると自動で撮影します。うまく検出できない場合は「今すぐ撮影」を押せます。撮影した画像はこの端末内に保存され、外部APIには送信しません。カメラはHTTPSまたはlocalhostで動作します。</p>
+        <div class="cover-preview">
+          <img id="cameraShotPreview" alt="撮影した表紙" src="">
+          <div class="hint" id="cameraShotHint">撮影した表紙がここに表示されます。</div>
+        </div>
+        <button class="btn gold" id="useCameraShotBtn" disabled>この写真を表紙にする</button>
+      </section>
+      <div class="detail-section">
+        <h4>本の情報・感想</h4>
+        <div class="cover-preview">
+          <img id="formCover" alt="表紙プレビュー" src="">
+          <div class="hint">検索結果の表紙、またはカメラで撮影した写真を使えます。撮影画像は端末内に保存されます。</div>
+        </div>
+        <div class="field"><label for="titleInput">タイトル *</label><input id="titleInput" required placeholder="本のタイトル"></div>
+        <div class="row">
+          <div class="field"><label for="authorInput">著者</label><input id="authorInput" placeholder="著者名"></div>
+          <div class="field"><label for="publisherInput">出版社</label><input id="publisherInput" placeholder="出版社"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="isbnInput">ISBN</label><input id="isbnInput" placeholder="ISBN"></div>
+          <div class="field"><label for="genreInput">ジャンル</label><input id="genreInput" placeholder="ミステリー、青春など"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="statusInput">読書状況</label><select id="statusInput"><option value="read">読了</option><option value="reading">読書中</option><option value="want">読みたい</option></select></div>
+          <div class="field"><label for="dateInput">読了日</label><input id="dateInput" type="date"></div>
+        </div>
+        <div class="field"><label for="ratingInput">評価</label><select id="ratingInput"><option value="0">未評価</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select></div>
+        <div class="field"><label for="shelfAssignInput">登録する本棚</label><select id="shelfAssignInput" multiple size="3" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)"></select><div class="hint">複数の本棚に登録できます。何も選ばない場合は「すべての本」に登録します。</div></div>
+        <div class="field"><label for="reviewInput">感想・心に残った言葉</label><textarea id="reviewInput" placeholder="読み終わったときの気持ち、印象に残った場面など"></textarea></div>
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px"><input id="favoriteInput" type="checkbox"> お気に入りに登録</label>
+        <div class="form-actions">
+          <button class="btn" data-close="editModal">キャンセル</button>
+          <button class="btn primary" id="saveBookBtn">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h2>BOOK DETAILS</h2><button class="close" data-close="detailModal">×</button></div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DB_NAME="myBooksLibraryDB", DB_VERSION=1, STORE="books";
+let db, books=[], activeFilter="all", editingId=null, selectedCover="", selectedCoverData="", cameraStream=null, cameraFrame=0, stableFrames=0, lastDetectedRect=null, latestShotData="";
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const placeholderSVG=(title="MY BOOK")=>"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="100%" height="100%" fill="#e7dfd3"/><path d="M35 35h330v530H35z" fill="none" stroke="#b9a994" stroke-width="2"/><text x="200" y="280" text-anchor="middle" fill="#84745f" font-family="Georgia" font-size="30">${escapeHTML(title).slice(0,22)}</text><text x="200" y="330" text-anchor="middle" fill="#a08e78" font-size="16">MY BOOKS</text></svg>`);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function requestStore(mode){return db.transaction(STORE,mode).objectStore(STORE);}
+function getAll(){return new Promise((resolve,reject)=>{const r=requestStore("readonly").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function putBook(book){return new Promise((resolve,reject)=>{const r=requestStore("readwrite").put(book);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function deleteBook(id){return new Promise((resolve,reject)=>{const r=requestStore("readwrite").delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600);}
+function coverSrc(book){return book.coverData||book.coverUrl||placeholderSVG(book.title);}
+function statusLabel(s){return ({read:"読了",reading:"読書中",want:"読みたい"})[s]||"読了";}
+function stars(n){return n? "★".repeat(n)+"☆".repeat(5-n):"未評価";}
+function refreshStats(){
+  $("totalCount").textContent=books.length;
+  $("favoriteCount").textContent=books.filter(b=>b.favorite).length;
+  const rated=books.filter(b=>Number(b.rating)>0);
+  $("averageRating").textContent=rated.length?(rated.reduce((a,b)=>a+Number(b.rating),0)/rated.length).toFixed(1):"—";
+}
+function render(){
+  refreshStats();
+  const q=$("filterSearch").value.trim().toLowerCase();
+  let list=books.filter(b=>{
+    const text=[b.title,b.author,b.publisher,b.genre,b.review,b.isbn].join(" ").toLowerCase();
+    const matchQ=!q||text.includes(q);
+    const matchF=activeFilter==="all"||(activeFilter==="favorite"?b.favorite:b.status===activeFilter);
+    return matchQ&&matchF;
+  }).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $("visibleCount").textContent=list.length+"冊";
+  const grid=$("bookGrid");grid.innerHTML="";
+  if(!list.length){grid.innerHTML=`<div class="empty"><strong>${books.length?"条件に合う本がありません":"まだ本が登録されていません"}</strong>${books.length?"検索条件や絞り込みを変えてみてください。":"「＋ 本を追加」から、最初の一冊を登録しましょう。"}</div>`;return;}
+  list.forEach(b=>{
+    const card=document.createElement("article");card.className="book-card";
+    card.innerHTML=`<div class="cover-wrap"><img class="cover" src="${escapeHTML(coverSrc(b))}" alt="${escapeHTML(b.title)}の表紙"><button class="favorite" aria-label="お気に入り">${b.favorite?"♥":"♡"}</button></div><div class="book-title">${escapeHTML(b.title)}</div><div class="book-author">${escapeHTML(b.author||"著者不明")}</div><div class="card-bottom"><span class="stars">${stars(Number(b.rating))}</span><span class="status">${statusLabel(b.status)}</span></div>`;
+    card.querySelector(".cover").onerror=e=>{e.target.src=placeholderSVG(b.title);};
+    card.querySelector(".favorite").onclick=async e=>{e.stopPropagation();b.favorite=!b.favorite;b.updatedAt=Date.now();await putBook(b);await reload();};
+    card.onclick=()=>showDetail(b.id);grid.appendChild(card);
+  });
+}
+async function reload(){books=await getAll();render();}
+function showModal(id){$(id).classList.add("show");}
+function hideModal(id){$(id).classList.remove("show");if(id==="editModal")stopCamera();}
+function resetForm(){
+  editingId=null;selectedCover="";selectedCoverData="";latestShotData="";$("editHeading").textContent="新しい本を登録";
+  ["titleInput","authorInput","publisherInput","isbnInput","genreInput","reviewInput","bookQuery"].forEach(id=>$(id).value="");
+  $("statusInput").value="read";$("dateInput").value=new Date().toISOString().slice(0,10);$("ratingInput").value="0";$("favoriteInput").checked=false;if($("shelfAssignInput"))[...$("shelfAssignInput").options].forEach(o=>o.selected=o.value==="all");$("formCover").src=placeholderSVG("表紙");
+  $("searchResults").innerHTML="";$("cameraShotPreview").src="";$("cameraShotHint").textContent="撮影した表紙がここに表示されます。";$("useCameraShotBtn").disabled=true;
+}
+function setTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));
+  $("searchPane").hidden=id!=="searchPane";$("cameraPane").hidden=id!=="cameraPane";
+  if(id!=="cameraPane")stopCamera();
+}
+
+function normalizeCoverURL(url){
+  if(!url)return "";
+  let value=String(url).trim();
+  if(value.startsWith("//"))value="https:"+value;
+  if(value.startsWith("http://"))value="https://"+value.slice(7);
+  return value;
+}
+async function loadBookCover(img,item){
+  // 表紙画像は外部サービスから取得せず、撮影画像を使う設計。
+  img.onerror=null;
+  img.src=placeholderSVG(item?.title||"表紙");
+}
+function fillFromResult(item){
+  $("titleInput").value=item.title||"";$("authorInput").value=item.author||"";$("publisherInput").value=item.publisher||"";$("isbnInput").value=item.isbn||"";
+  selectedCover="";selectedCoverData="";
+  $("formCover").src=placeholderSVG(item.title||"表紙");
+  toast("書籍情報を入力しました。表紙はカメラで撮影してください。");
+}
+function normalizeISBN(s){return (s||"").replace(/[^0-9Xx]/g,"");}
+function firstText(node, names){
+  for(const name of names){
+    const found=[...node.getElementsByTagName("*")].find(el=>el.localName===name && el.textContent.trim());
+    if(found)return found.textContent.trim();
+  }
+  return "";
+}
+function localTexts(node,name){
+  return [...node.getElementsByTagName("*")]
+    .filter(el=>el.localName===name && el.textContent.trim())
+    .map(el=>el.textContent.trim());
+}
+function firstText(node,names){
+  for(const name of names){
+    const value=localTexts(node,name)[0];
+    if(value)return value;
+  }
+  return "";
+}
+function parseNDL(xmlText){
+  const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+  if(xml.querySelector("parsererror"))throw new Error("NDL XML parse error");
+  const records=[...xml.getElementsByTagNameNS("*","record")];
+  return records.map(record=>{
+    const title=firstText(record,["title"]);
+    const creators=localTexts(record,"creator");
+    const publisher=firstText(record,["publisher"]);
+    const identifiers=localTexts(record,"identifier");
+    const isbn=identifiers.map(x=>normalizeISBN(x)).find(x=>/^(?:97[89])?\d{9}[\dXx]$/.test(x))||"";
+    const links=[...record.getElementsByTagName("*")].map(x=>x.getAttribute("href")||x.textContent.trim()).filter(Boolean);
+    const cover=links.find(x=>/thumbnail|cover|書影/i.test(x))||"";
+    return {title,author:[...new Set(creators)].join("、"),publisher,isbn,cover,source:"国立国会図書館サーチ"};
+  }).filter(x=>x.title);
+}
+function parseNDLOpenSearch(xmlText){
+  const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+  if(xml.querySelector("parsererror"))throw new Error("NDL OpenSearch XML parse error");
+  return [...xml.getElementsByTagNameNS("*","item")].map(item=>{
+    const title=firstText(item,["title"]);
+    const creators=localTexts(item,"creator");
+    const publisher=firstText(item,["publisher"]);
+    const identifiers=localTexts(item,"identifier");
+    const isbn=identifiers.map(x=>normalizeISBN(x)).find(x=>/^(?:97[89])?\d{9}[\dXx]$/.test(x))||"";
+    const cover=localTexts(item,"thumbnail").find(Boolean)||"";
+    return {title,author:creators.join("、"),publisher,isbn,cover,source:"国立国会図書館サーチ"};
+  }).filter(x=>x.title);
+}
+async function searchOpenBD(isbn){
+  if(!isbn)return [];
+  const response=await fetch("https://api.openbd.jp/v1/get?isbn="+encodeURIComponent(isbn));
+  if(!response.ok)throw new Error("openBD HTTP "+response.status);
+  const data=await response.json();
+  return (data||[]).filter(Boolean).map(entry=>{
+    const s=entry.summary||{};
+    return {title:s.title||"",author:s.author||"",publisher:s.publisher||"",isbn:s.isbn||isbn,cover:s.cover||"",source:"openBD"};
+  }).filter(x=>x.title);
+}
+async function searchNDL(query){
+  const clean=normalizeISBN(query),isIsbn=/^(?:97[89])?\d{9}[\dXx]$/.test(clean);
+  // NDLのSRU検索。ISBNの場合はidentifierを優先する。
+  const cql=isIsbn?'isbn="'+clean+'"':'title="'+query.replace(/["\\]/g," ")+'"';
+  const params=new URLSearchParams({operation:"searchRetrieve",version:"1.2",maximumRecords:"12",query:cql});
+  const response=await fetch("https://ndlsearch.ndl.go.jp/api/sru?"+params.toString(),{headers:{Accept:"application/xml,text/xml"}});
+  if(!response.ok)throw new Error("NDL SRU HTTP "+response.status);
+  const xmlText=await response.text();
+  let found=parseNDL(xmlText);
+  // SRUの返却形式に差がある場合は、RSS形式のOpenSearchでも補完する。
+  if(!found.length && !isIsbn){
+    const op=new URLSearchParams({cnt:"12",title:query});
+    const r=await fetch("https://ndlsearch.ndl.go.jp/api/opensearch?"+op.toString(),{headers:{Accept:"application/rss+xml,application/xml,text/xml"}});
+    if(!r.ok)throw new Error("NDL OpenSearch HTTP "+r.status);
+    found=parseNDLOpenSearch(await r.text());
+  }
+  return found;
+}
+async function searchGoogleBooks(query){
+  const clean=normalizeISBN(query),isIsbn=/^(?:97[89])?\d{9}[\dXx]$/.test(clean);
+  const q=isIsbn?"isbn:"+clean:query;
+  // 日本語限定を外し、国内DBにない本や表記ゆれも拾えるようにする。
+  const response=await fetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=12");
+  if(!response.ok)throw new Error("Google Books HTTP "+response.status);
+  const data=await response.json();
+  return (data.items||[]).map(v=>{
+    const i=v.volumeInfo||{},ids=i.industryIdentifiers||[];
+    let cover=i.imageLinks?.thumbnail||i.imageLinks?.smallThumbnail||"";
+    cover=cover.replace(/^http:/,"https:").replace("&edge=curl","");
+    return {title:i.title||"",author:(i.authors||[]).join("、"),publisher:i.publisher||"",isbn:(ids.find(x=>x.type==="ISBN_13")||ids.find(x=>x.type==="ISBN_10")||{}).identifier||"",cover,source:"Google Books"};
+  }).filter(x=>x.title);
+}
+async function searchOpenLibrary(query){
+  const clean=normalizeISBN(query),isIsbn=/^(?:97[89])?\d{9}[\dXx]$/.test(clean);
+  const url=isIsbn
+    ?"https://openlibrary.org/search.json?isbn="+encodeURIComponent(clean)+"&limit=8"
+    :"https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=8";
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Open Library HTTP "+response.status);
+  const data=await response.json();
+  return (data.docs||[]).map(i=>({title:i.title||"",author:(i.author_name||[]).slice(0,3).join("、"),publisher:(i.publisher||[])[0]||"",isbn:i.isbn?.[0]||"",cover:i.cover_i?"https://covers.openlibrary.org/b/id/"+i.cover_i+"-L.jpg":"",source:"Open Library"})).filter(x=>x.title);
+}
+async function searchBooks(query,target="searchResults"){
+  const box=$(target);
+  box.innerHTML='<div class="hint">書籍データベースを検索しています...</div>';
+  if(!query.trim()){box.innerHTML='<div class="hint">タイトルやISBNを入力してください。</div>';return;}
+  const clean=normalizeISBN(query),isIsbn=/^(?:97[89])?\d{9}[\dXx]$/.test(clean);
+  const jobs=[];
+  if(isIsbn)jobs.push(["openBD",()=>searchOpenBD(clean)]);
+  jobs.push(["国立国会図書館サーチ",()=>searchNDL(query)]);
+  jobs.push(["Google Books",()=>searchGoogleBooks(query)]);
+  jobs.push(["Open Library",()=>searchOpenLibrary(query)]);
+  const settled=await Promise.allSettled(jobs.map(([,fn])=>fn()));
+  const results=[],seen=new Set(),errors=[];
+  settled.forEach((result,index)=>{
+    const name=jobs[index][0];
+    if(result.status==="rejected"){
+      errors.push(name+": "+(result.reason?.message||"接続エラー"));
+      console.warn(name,result.reason);
+      return;
+    }
+    (result.value||[]).forEach(item=>{
+      const key=(item.title+"|"+item.author+"|"+item.isbn).toLowerCase();
+      if(item.title&&!seen.has(key)){seen.add(key);results.push(item);}
+    });
+  });
+  box.innerHTML="";
+  if(!results.length){
+    const message=document.createElement("div");
+    message.className="hint";
+    message.innerHTML='<strong>検索結果がありませんでした。</strong><br>タイトルの一部だけで検索するか、ISBNを入力してみてください。手入力での登録もできます。';
+    box.appendChild(message);
+    if(errors.length){
+      const detail=document.createElement("details");
+      detail.className="hint";
+      const summary=document.createElement("summary");
+      summary.textContent="接続エラーの詳細";
+      const list=document.createElement("div");
+      list.style.marginTop="8px";
+      list.textContent=errors.join(" ／ ");
+      detail.append(summary,list);box.appendChild(detail);
+    }
+    return;
+  }
+  results.slice(0,24).forEach(item=>{
+    const btn=document.createElement("button");btn.className="result";
+    const img=document.createElement("img");img.alt="";loadBookCover(img,item);
+    const info=document.createElement("div");info.className="result-info";
+    info.innerHTML=`<strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.author||"著者不明")}</span><span>${escapeHTML(item.publisher||"出版社不明")} ${item.isbn?"／ ISBN "+escapeHTML(item.isbn):""}</span><span>情報元：${escapeHTML(item.source||"書籍データベース")}</span>`;
+    btn.append(img,info);btn.onclick=()=>fillFromResult(item);box.appendChild(btn);
+  });
+  if(errors.length){
+    const note=document.createElement("div");note.className="hint";
+    note.textContent="一部の検索サービスに接続できませんでした。接続できたサービスの結果を表示しています。";
+    box.appendChild(note);
+    const detail=document.createElement("details");detail.className="hint";
+    const summary=document.createElement("summary");summary.textContent="接続エラーの詳細";
+    const list=document.createElement("div");list.style.marginTop="8px";list.textContent=errors.join(" ／ ");
+    detail.append(summary,list);box.appendChild(detail);
+  }
+}
+
+function setCameraStatus(message){const el=$("cameraStatus");if(el)el.textContent=message;}
+async function startCamera(){
+  if(!navigator.mediaDevices?.getUserMedia){toast("このブラウザではカメラを利用できません。HTTPSで開いてください。");return;}
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},
+      audio:false
+    });
+    const video=document.createElement("video");
+    video.autoplay=true;video.playsInline=true;video.muted=true;video.srcObject=cameraStream;
+    $("cameraBox").innerHTML="";
+    $("cameraBox").appendChild(video);
+    const guide=document.createElement("div");guide.className="camera-guide";guide.id="cameraGuide";
+    $("cameraBox").appendChild(guide);
+    await video.play();
+    $("captureBtn").disabled=false;$("stopCameraBtn").disabled=false;$("startCameraBtn").disabled=true;
+    stableFrames=0;lastDetectedRect=null;cameraFrame=0;
+    setCameraStatus("表紙の輪郭を探しています。本を画面の中央に入れてください。");
+    detectCameraFrame();
+  }catch(e){console.error(e);toast("カメラを起動できませんでした。ブラウザのカメラ許可を確認してください。");}
+}
+function stopCamera(){
+  if(cameraFrame)cancelAnimationFrame(cameraFrame);
+  cameraFrame=0;
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  $("captureBtn").disabled=true;$("stopCameraBtn").disabled=true;$("startCameraBtn").disabled=false;
+  if($("cameraBox"))$("cameraBox").innerHTML="<span>カメラを起動すると、本の表紙を探します。</span>";
+  setCameraStatus("カメラを停止しました。");
+}
+function detectBookRectangle(video){
+  const w=240,h=Math.max(160,Math.round(240*video.videoHeight/video.videoWidth));
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(video,0,0,w,h);
+  const data=x.getImageData(0,0,w,h).data;
+  const xp=new Float32Array(w),yp=new Float32Array(h);
+  // Sobel風の差分を列・行ごとに集計。外部ライブラリやAPIは使わない。
+  for(let y=2;y<h-2;y++){
+    for(let xx=2;xx<w-2;xx++){
+      const i=(y*w+xx)*4;
+      const gray=(k)=>.299*data[k]+.587*data[k+1]+.114*data[k+2];
+      const gx=Math.abs(gray(i+4)-gray(i-4));
+      const gy=Math.abs(gray(i+w*4)-gray(i-w*4));
+      xp[xx]+=gx;yp[y]+=gy;
+    }
+  }
+  function smooth(a){
+    const out=new Float32Array(a.length);
+    for(let i=2;i<a.length-2;i++)out[i]=(a[i-2]+2*a[i-1]+3*a[i]+2*a[i+1]+a[i+2])/9;
+    return out;
+  }
+  const xs=smooth(xp),ys=smooth(yp);
+  function topPeaks(arr,min,max){
+    const peaks=[];
+    for(let i=min+2;i<max-2;i++){
+      if(arr[i]>=arr[i-1]&&arr[i]>=arr[i+1])peaks.push({p:i,v:arr[i]});
+    }
+    return peaks.sort((a,b)=>b.v-a.v).slice(0,18);
+  }
+  const xPeaks=topPeaks(xs,Math.round(w*.06),Math.round(w*.94));
+  const yPeaks=topPeaks(ys,Math.round(h*.06),Math.round(h*.94));
+  let best=null,bestScore=0;
+  for(const l of xPeaks)for(const r of xPeaks){
+    const left=Math.min(l.p,r.p),right=Math.max(l.p,r.p),rw=right-left;
+    if(rw<w*.32||rw>w*.88)continue;
+    for(const t of yPeaks)for(const b of yPeaks){
+      const top=Math.min(t.p,b.p),bottom=Math.max(t.p,b.p),rh=bottom-top;
+      if(rh<h*.38||rh>h*.94)continue;
+      const ratio=rw/rh;
+      if(ratio<.42||ratio>.92)continue;
+      const score=(l.v+r.v+t.v+b.v)*Math.min(1,Math.min(rw/(w*.48),rh/(h*.55)));
+      if(score>bestScore){bestScore=score;best={x:left/w,y:top/h,w:rw/w,h:rh/h,score};}
+    }
+  }
+  if(!best)return null;
+  const maxX=Math.max(...Array.from(xp)),maxY=Math.max(...Array.from(yp));
+  if(bestScore<Math.max(5000,(maxX+maxY)*.16))return null;
+  return best;
+}
+function detectCameraFrame(){
+  const video=$("cameraBox").querySelector("video");
+  if(!video||!cameraStream)return;
+  if(video.readyState>=2&&video.videoWidth){
+    const rect=detectBookRectangle(video);
+    const guide=$("cameraGuide");
+    if(rect){
+      if(lastDetectedRect){
+        const delta=Math.abs(rect.x-lastDetectedRect.x)+Math.abs(rect.y-lastDetectedRect.y)+Math.abs(rect.w-lastDetectedRect.w)+Math.abs(rect.h-lastDetectedRect.h);
+        stableFrames=delta<.10?stableFrames+1:0;
+      }else stableFrames=0;
+      lastDetectedRect=rect;
+      if(guide){
+        guide.classList.add("detected");
+        guide.style.inset=`${rect.y*100}% ${(1-rect.x-rect.w)*100}% ${(1-rect.y-rect.h)*100}% ${rect.x*100}%`;
+      }
+      setCameraStatus(stableFrames>=7?"表紙を認識しました。自動撮影します…":`本の輪郭を検出中… ${Math.min(stableFrames,7)}/7`);
+      if(stableFrames>=7){captureBookCover(rect,true);return;}
+    }else{
+      stableFrames=0;lastDetectedRect=null;
+      if(guide){guide.classList.remove("detected");guide.style.inset="10% 12%";}
+      setCameraStatus("表紙の輪郭が見つかりません。明るい場所で、本全体を画面に入れてください。");
+    }
+  }
+  cameraFrame=requestAnimationFrame(detectCameraFrame);
+}
+function captureBookCover(rect=null,automatic=false){
+  const video=$("cameraBox").querySelector("video");
+  if(!video||!video.videoWidth){toast("先にカメラを起動してください。");return;}
+  const canvas=$("captureCanvas"),ctx=canvas.getContext("2d");
+  const vw=video.videoWidth,vh=video.videoHeight;
+  let sx=0,sy=0,sw=vw,sh=vh;
+  if(rect){
+    sx=Math.max(0,Math.floor(rect.x*vw));sy=Math.max(0,Math.floor(rect.y*vh));
+    sw=Math.min(vw-sx,Math.ceil(rect.w*vw));sh=Math.min(vh-sy,Math.ceil(rect.h*vh));
+    // 表紙の端を切らないよう、検出枠の周囲に少し余白を追加。
+    const padX=Math.round(sw*.035),padY=Math.round(sh*.025);
+    sx=Math.max(0,sx-padX);sy=Math.max(0,sy-padY);
+    sw=Math.min(vw-sx,sw+padX*2);sh=Math.min(vh-sy,sh+padY*2);
+  }
+  const scale=Math.min(1,1600/Math.max(sw,sh));
+  canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
+  ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  latestShotData=canvas.toDataURL("image/jpeg",.9);
+  $("cameraShotPreview").src=latestShotData;
+  $("cameraShotHint").textContent=automatic?"本の輪郭を検出して自動撮影しました。":"写真を撮影しました。";
+  $("useCameraShotBtn").disabled=false;
+  stopCamera();
+  // カメラ映像の代わりに撮影画像を大きく表示する。
+  $("cameraBox").innerHTML="";
+  const shot=document.createElement("img");shot.src=latestShotData;shot.alt="撮影した本の表紙";shot.style.maxWidth="100%";shot.style.maxHeight="380px";shot.style.objectFit="contain";
+  $("cameraBox").appendChild(shot);
+  setCameraStatus("撮影完了。『この写真を表紙にする』を押すと登録画面に反映されます。");
+  $("useCameraShotBtn").disabled=false;
+}
+function useCameraShot(){
+  if(!latestShotData)return;
+  selectedCoverData=latestShotData;selectedCover="";
+  $("formCover").src=latestShotData;
+  $("cameraShotHint").textContent="この写真を表紙として選択中です。";
+  toast("撮影した写真を表紙に設定しました。");
+  setTab("searchPane");
+}
+async function saveBook(){
+  const title=$("titleInput").value.trim();if(!title){toast("タイトルを入力してください。");$("titleInput").focus();return;}
+  const old=editingId?books.find(b=>b.id===editingId):null;
+  const book={id:editingId||(crypto.randomUUID?crypto.randomUUID():"book-"+Date.now()+"-"+Math.random().toString(36).slice(2)),title,author:$("authorInput").value.trim(),publisher:$("publisherInput").value.trim(),isbn:$("isbnInput").value.trim(),genre:$("genreInput").value.trim(),status:$("statusInput").value,date:$("dateInput").value,rating:Number($("ratingInput").value),review:$("reviewInput").value.trim(),favorite:$("favoriteInput").checked,shelfIds:[...$("shelfAssignInput").selectedOptions].map(o=>o.value),coverUrl:selectedCover||old?.coverUrl||"",coverData:selectedCoverData||old?.coverData||"",createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+  try{await putBook(book);await reload();hideModal("editModal");toast("本を保存しました。");}
+  catch(e){console.error(e);toast("保存できませんでした。空き容量を確認してください。");}
+}
+function showDetail(id){
+  const b=books.find(x=>x.id===id);if(!b)return;
+  $("detailBody").innerHTML=`<div class="detail-top"><img src="${escapeHTML(coverSrc(b))}" onerror="this.src=placeholderSVG('表紙')" alt="表紙"><div class="detail-copy"><h3>${escapeHTML(b.title)}</h3><p>${escapeHTML(b.author||"著者不明")}</p><p>${escapeHTML(b.publisher||"")}</p><p>${escapeHTML(b.isbn||"")}</p><p>${escapeHTML(b.genre||"")}</p><p>${statusLabel(b.status)}　${b.rating?`<span class="stars">${stars(b.rating)}</span>`:"未評価"}</p><p>${b.date?"読了日："+escapeHTML(b.date):""}</p><p>${b.favorite?"♥ お気に入り":""}</p></div></div><div class="detail-section"><h4>感想・心に残った言葉</h4><p>${escapeHTML(b.review||"まだ感想は登録されていません。")}</p></div><div class="form-actions"><button class="btn danger" id="deleteDetailBtn">削除</button><button class="btn" id="editDetailBtn">編集</button></div>`;
+  $("detailModal").classList.add("show");
+  $("deleteDetailBtn").onclick=async()=>{if(confirm("「"+b.title+"」を削除しますか？この操作は取り消せません。")){await deleteBook(id);await reload();hideModal("detailModal");toast("削除しました。");}};
+  $("editDetailBtn").onclick=()=>{hideModal("detailModal");editBook(id);};
+}
+function editBook(id){
+  const b=books.find(x=>x.id===id);if(!b)return;
+  resetForm();editingId=id;$("editHeading").textContent="本の情報を編集";
+  $("titleInput").value=b.title;$("authorInput").value=b.author||"";$("publisherInput").value=b.publisher||"";$("isbnInput").value=b.isbn||"";$("genreInput").value=b.genre||"";$("statusInput").value=b.status||"read";$("dateInput").value=b.date||"";$("ratingInput").value=String(b.rating||0);$("reviewInput").value=b.review||"";$("favoriteInput").checked=!!b.favorite;if($("shelfAssignInput"))[...$("shelfAssignInput").options].forEach(o=>o.selected=(b.shelfIds||["all"]).includes(o.value));selectedCover=b.coverUrl||"";selectedCoverData=b.coverData||"";$("formCover").src=coverSrc(b);
+  setTab("searchPane");showModal("editModal");
+}
+async function exportBackup(){
+  const data={app:"MY BOOKS",version:2,exportedAt:new Date().toISOString(),books,libraryMeta:JSON.parse(localStorage.getItem("myBooksLibraryMetaV2")||"null")};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-books-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);toast("バックアップを書き出しました。");
+}
+async function importBackup(file){
+  try{
+    const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.books))throw new Error("invalid");if(data.libraryMeta)localStorage.setItem("myBooksLibraryMetaV2",JSON.stringify(data.libraryMeta));
+    if(!confirm(`${data.books.length}冊のデータを取り込みます。既存の本と同じIDは上書きされます。続けますか？`))return;
+    for(const b of data.books){if(!b.id||!b.title)continue;await putBook({...b,updatedAt:Date.now()});}
+    await reload();toast("バックアップを復元しました。");
+  }catch(e){toast("バックアップファイルを読み込めませんでした。");}
+}
+$("addBtn").onclick=()=>{resetForm();setTab("searchPane");showModal("editModal");};
+$("searchBooksBtn").onclick=()=>searchBooks($("bookQuery").value);
+$("bookQuery").addEventListener("keydown",e=>{if(e.key==="Enter")searchBooksBooksSafe();});
+function searchBooksBooksSafe(){searchBooks($("bookQuery").value);}
+$("startCameraBtn").onclick=startCamera;$("stopCameraBtn").onclick=stopCamera;$("captureBtn").onclick=()=>captureBookCover(null,false);
+$("useCameraShotBtn").onclick=useCameraShot;
+$("saveBookBtn").onclick=saveBook;
+$("filterSearch").addEventListener("input",render);
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render();});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setTab(t.dataset.tab));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hideModal(b.dataset.close));
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)hideModal(m.id);}));
+$("exportBtn").onclick=exportBackup;$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value="";};
+(async()=>{try{db=await openDB();await reload();}catch(e){console.error(e);toast("このブラウザでは保存機能を利用できません。");}})();
+</script>
+
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const META_KEY="myBooksLibraryMetaV2";
+  let meta={theme:"light",mode:"auto",selectedShelf:"all",shelves:[{id:"all",name:"すべての本"}]};
+  try{const saved=JSON.parse(localStorage.getItem(META_KEY)||"null");if(saved)meta={...meta,...saved};}catch(e){}
+  const saveMeta=()=>localStorage.setItem(META_KEY,JSON.stringify(meta));
+  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cover=b=>b.coverData||b.coverUrl||placeholderSVG(b.title);
+  const allShelf=()=>meta.shelves.find(s=>s.id==="all");
+  function ensureShelfIds(){
+    for(const b of books){if(!Array.isArray(b.shelfIds)||!b.shelfIds.length)b.shelfIds=["all"];}
+  }
+  function applyTheme(){
+    document.body.classList.toggle("theme-dark",meta.theme==="dark");
+    $("themeToggle").textContent=meta.theme==="dark"?"☀ 明るいテーマ":"☾ 暗いテーマ";
+  }
+  function renderShelfOptions(){
+    const select=$("shelfSelect"),assign=$("shelfAssignInput");
+    select.innerHTML=meta.shelves.map(s=>`<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
+    select.value=meta.shelves.some(s=>s.id===meta.selectedShelf)?meta.selectedShelf:"all";
+    if(assign){
+      const selected=[...assign.selectedOptions].map(o=>o.value);
+      assign.innerHTML=meta.shelves.map(s=>`<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
+      [...assign.options].forEach(o=>o.selected=selected.includes(o.value)||(!selected.length&&o.value==="all"));
+    }
+  }
+  function shelfBooks(sid){
+    let list=books.filter(b=>(b.shelfIds||["all"]).includes(sid));
+    if(sid==="all")list=books.slice();
+    const sort=$("shelfSort")?.value||"added";
+    if(meta.mode==="auto"){
+      list.sort((a,b)=>sort==="title"?a.title.localeCompare(b.title,"ja"):sort==="author"?(a.author||"").localeCompare(b.author||"","ja"):sort==="rating"?Number(b.rating)-Number(a.rating):(b.createdAt||0)-(a.createdAt||0));
+    }else{
+      list.sort((a,b)=>(a.shelfOrder?.[sid]??999999)-(b.shelfOrder?.[sid]??999999));
+    }
+    return list;
+  }
+  function renderShelf(){
+    renderShelfOptions();
+    const sid=$("shelfSelect").value;meta.selectedShelf=sid;
+    const list=shelfBooks(sid);$("shelfBookCount").textContent=list.length+"冊";
+    $("autoArrangeBtn").classList.toggle("active",meta.mode==="auto");
+    $("manualArrangeBtn").classList.toggle("active",meta.mode==="manual");
+    $("shelfSort").disabled=meta.mode!=="auto";
+    $("arrangeHint").textContent=meta.mode==="auto"?"自動配置：選んだ本棚の本を自動で並べます。":"自由配置：本をドラッグして別の段へ移動できます。";
+    const board=$("shelfBoard");board.innerHTML="";
+    if(!list.length){board.innerHTML='<div class="shelf-empty">この本棚にはまだ本がありません。ライブラリから本を追加してください。</div>';return;}
+    const rows=Math.ceil(list.length/6);
+    for(let r=0;r<rows;r++){
+      const row=document.createElement("div");row.className="shelf-row";row.dataset.row=String(r);
+      row.addEventListener("dragover",e=>{if(meta.mode==="manual"){e.preventDefault();row.classList.add("drop-target");}});
+      row.addEventListener("dragleave",()=>row.classList.remove("drop-target"));
+      row.addEventListener("drop",async e=>{
+        e.preventDefault();row.classList.remove("drop-target");
+        const id=e.dataTransfer.getData("text/book-id"),b=books.find(x=>x.id===id);if(!b||meta.mode!=="manual")return;
+        b.shelfOrder=b.shelfOrder||{};b.shelfOrder[sid]=r*6+(row.children.length);
+        await putBook(b);await reload();renderShelf();
+      });
+      list.slice(r*6,r*6+6).forEach((b,index)=>{
+        const item=document.createElement("div");item.className="shelf-book";item.draggable=meta.mode==="manual";item.dataset.id=b.id;
+        item.innerHTML=`<img src="${safe(cover(b))}" alt="${safe(b.title)}"><div class="shelf-title">${safe(b.title)}</div>`;
+        item.querySelector("img").onerror=e=>e.target.src=placeholderSVG(b.title);
+        item.onclick=()=>showDetail(b.id);
+        item.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/book-id",b.id);item.classList.add("dragging");});
+        item.addEventListener("dragend",()=>item.classList.remove("dragging"));
+        row.appendChild(item);
+      });
+      board.appendChild(row);
+    }
+  }
+  function showView(id){
+    document.querySelectorAll(".view-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+    document.querySelectorAll(".extra-panel").forEach(p=>p.classList.toggle("active",p.id===id));
+    document.querySelector(".section-head")?.classList.toggle("hidden",false);
+    if(id==="shelfPanel")renderShelf();
+    if(id==="collectionPanel")renderCollections();
+    if(id==="statsPanel")renderStatistics();
+  }
+  function renderCollections(){
+    const groups=[
+      ["♥ お気に入り",books.filter(b=>b.favorite)],
+      ["読了",books.filter(b=>b.status==="read")],
+      ["読書中",books.filter(b=>b.status==="reading")],
+      ["読みたい",books.filter(b=>b.status==="want")],
+      ...meta.shelves.filter(s=>s.id!=="all").map(s=>[s.name,books.filter(b=>(b.shelfIds||[]).includes(s.id))])
+    ];
+    $("collectionGrid").innerHTML=groups.map(([name,list])=>`<article class="book-card" style="cursor:default"><div class="book-title">${safe(name)}</div><div class="book-author">${list.length}冊</div><div class="shelf-badge">${list.slice(0,4).map(b=>safe(b.title)).join(" ・ ")||"まだ本がありません"}</div><button class="btn" data-collection="${safe(name)}" style="margin-top:10px">この分類を見る</button></article>`).join("");
+    $("collectionGrid").querySelectorAll("[data-collection]").forEach(btn=>btn.onclick=()=>{
+      const name=btn.dataset.collection;
+      if(name==="♥ お気に入り")activeFilter="favorite";
+      else if(["読了","読書中","読みたい"].includes(name))activeFilter=({読了:"read",読書中:"reading",読みたい:"want"})[name];
+      else{meta.selectedShelf=meta.shelves.find(s=>s.name===name)?.id||"all";showView("shelfPanel");$("shelfSelect").value=meta.selectedShelf;renderShelf();return;}
+      document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.filter===activeFilter));showView("libraryPanel");render();
+    });
+  }
+  function renderStatistics(){
+    const read=books.filter(b=>b.status==="read"),rated=books.filter(b=>Number(b.rating)>0);
+    const avg=rated.length?(rated.reduce((n,b)=>n+Number(b.rating),0)/rated.length).toFixed(1):"—";
+    const thisYear=read.filter(b=>(b.date||"").startsWith(String(new Date().getFullYear()))).length;
+    $("statDashboard").innerHTML=[
+      [books.length,"登録冊数"],[read.length,"読了冊数"],[books.filter(b=>b.status==="reading").length,"読書中"],[avg,"平均評価"],[thisYear,"今年読んだ本"],[books.filter(b=>b.favorite).length,"お気に入り"]
+    ].map(([n,l])=>`<div class="stat-card"><strong>${safe(n)}</strong><span>${l}</span></div>`).join("");
+    const genres={};books.forEach(b=>{(b.genre||"未分類").split(/[、,，/]/).map(x=>x.trim()).filter(Boolean).forEach(g=>genres[g]=(genres[g]||0)+1);});
+    const max=Math.max(1,...Object.values(genres));
+    $("genreBars").innerHTML=Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([g,n])=>`<div class="bar-row"><span>${safe(g)}</span><div class="bar-track"><div class="bar-fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`).join("")||'<p class="hint">ジャンルを登録すると表示されます。</p>';
+    const counts=[1,2,3,4,5].map(n=>[n,books.filter(b=>Number(b.rating)===n).length]),rmax=Math.max(1,...counts.map(x=>x[1]));
+    $("ratingBars").innerHTML=counts.map(([n,c])=>`<div class="bar-row"><span>${"★".repeat(n)}</span><div class="bar-track"><div class="bar-fill" style="width:${c/rmax*100}%"></div></div><b>${c}</b></div>`).join("");
+  }
+  document.querySelectorAll(".view-nav [data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  $("themeToggle").onclick=()=>{meta.theme=meta.theme==="dark"?"light":"dark";saveMeta();applyTheme();};
+  $("shelfSelect").onchange=()=>{meta.selectedShelf=$("shelfSelect").value;saveMeta();renderShelf();};
+  $("shelfSort").onchange=renderShelf;
+  $("autoArrangeBtn").onclick=()=>{meta.mode="auto";saveMeta();renderShelf();};
+  $("manualArrangeBtn").onclick=()=>{meta.mode="manual";saveMeta();renderShelf();};
+  $("addShelfBtn").onclick=()=>{
+    const name=prompt("新しい本棚の名前を入力してください");if(!name?.trim())return;
+    const id="shelf-"+Date.now();meta.shelves.push({id,name:name.trim()});meta.selectedShelf=id;saveMeta();renderShelf();toast("本棚を作成しました。");
+  };
+  $("renameShelfBtn").onclick=()=>{
+    const s=meta.shelves.find(x=>x.id===meta.selectedShelf);if(!s||s.id==="all"){toast("「すべての本」は名前を変更できません。");return;}
+    const name=prompt("新しい本棚名",s.name);if(!name?.trim())return;s.name=name.trim();saveMeta();renderShelf();
+  };
+  $("deleteShelfBtn").onclick=async()=>{
+    const sid=meta.selectedShelf;if(sid==="all"){toast("「すべての本」は削除できません。");return;}
+    const s=meta.shelves.find(x=>x.id===sid);if(!s)return;
+    if(!confirm(`「${s.name}」を削除しますか？本そのものは削除されません。`))return;
+    meta.shelves=meta.shelves.filter(x=>x.id!==sid);
+    for(const b of books){b.shelfIds=(b.shelfIds||[]).filter(x=>x!==sid);b.shelfOrder&&delete b.shelfOrder[sid];await putBook(b);}
+    meta.selectedShelf="all";saveMeta();await reload();renderShelf();
+  };
+  const oldRender=window.render;
+  window.render=function(){ensureShelfIds();oldRender();if($("shelfPanel").classList.contains("active"))renderShelf();};
+  const oldSave=window.saveBook;
+  window.saveBook=async function(){
+    const before=editingId?books.find(b=>b.id===editingId):null;
+    await oldSave();
+    if(before){const updated=books.find(b=>b.id===before.id);if(updated){updated.shelfIds=[...$("shelfAssignInput").selectedOptions].map(o=>o.value);await putBook(updated);await reload();}}
+    renderShelfOptions();
+  };
+  // Existing handler points at the original function object; replace it explicitly.
+  $("saveBookBtn").onclick=()=>window.saveBook();
+  const oldEdit=window.editBook;
+  window.editBook=function(id){oldEdit(id);renderShelfOptions();const b=books.find(x=>x.id===id);[...$("shelfAssignInput").options].forEach(o=>o.selected=(b?.shelfIds||["all"]).includes(o.value));};
+  const oldReset=window.resetForm;
+  window.resetForm=function(){oldReset();renderShelfOptions();[...$("shelfAssignInput").options].forEach(o=>o.selected=o.value==="all");};
+  const oldShowDetail=window.showDetail;
+  window.showDetail=function(id){oldShowDetail(id);};
+  // Theme and view preference survive reloads.
+  applyTheme();renderShelfOptions();
+  const originalReload=window.reload;
+  window.reload=async function(){await originalReload();ensureShelfIds();renderShelfOptions();if($("shelfPanel").classList.contains("active"))renderShelf();};
+  // Re-run once IndexedDB has finished opening.
+  const wait=setInterval(()=>{if(typeof db!=="undefined"&&db){clearInterval(wait);ensureShelfIds();renderShelfOptions();}},150);
+})();
+</script>
+
+</body>
+</html>
